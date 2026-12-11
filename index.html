@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hindi Watch – Latest Hindi Movies & Web Series</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>🎬 Hindi Watch</h1>
+    <nav class="tabs" id="tabs">
+      <button data-type="movie" class="active">Movies</button>
+      <button data-type="tv">Web Series</button>
+    </nav>
+    <form id="searchForm" class="search">
+      <input id="searchInput" type="search" placeholder="Search Hindi titles…" autocomplete="off">
+    </form>
+    <button id="keyBtn" class="ghost" title="Set TMDB API key">🔑 API key</button>
+  </header>
+
+  <section class="filters" id="filters">
+    <button data-sort="latest" class="active">Latest</button>
+    <button data-sort="popular">Popular</button>
+    <button data-sort="top">Top Rated</button>
+    <button data-sort="upcoming">Upcoming</button>
+  </section>
+
+  <main>
+    <p id="status" class="status"></p>
+    <div id="grid" class="grid"></div>
+    <button id="more" class="more" hidden>Load more</button>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-body">
+      <button id="close" class="close" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <footer>Data from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Metadata only — no streams.</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
