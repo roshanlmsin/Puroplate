@@ -3,7 +3,7 @@ const API = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p/';
 const $ = (id) => document.getElementById(id);
 
-const state = { type: 'movie', sort: 'latest', query: '', page: 1, totalPages: 1 };
+const state = { type: 'movie', sort: 'latest', query: '', page: 1, totalPages: 1, ottOnly: false };
 
 // ---- API key handling (stored only in this browser) ----
 // Accepts either a v3 API key (32 hex chars) or a v4 "Read Access Token" (JWT).
@@ -37,6 +37,7 @@ function buildRequest() {
   if (state.query) {
     return { path: '/search/' + state.type, params: { query: state.query, language: 'hi-IN', page: state.page, region: 'IN', include_adult: 'false' }, filterHindi: true };
   }
+  if (state.ottOnly) { base.watch_region = 'IN'; base.with_watch_monetization_types = 'flatrate|free|ads'; }
   switch (state.sort) {
     case 'popular': return { path: '/discover/' + state.type, params: { ...base, sort_by: 'popularity.desc', [dateField + '.lte']: today() } };
     case 'top':     return { path: '/discover/' + state.type, params: { ...base, sort_by: 'vote_average.desc', 'vote_count.gte': 50 } };
@@ -110,8 +111,11 @@ async function openDetail(id) {
         ${cast ? `<p><b>Cast:</b> ${esc(cast)}</p>` : ''}
         <h4>Where to watch (India)</h4>
         <div class="providers">${provHtml || '<span style="color:var(--muted)">No streaming info yet.</span>'}</div>
-        ${trailer ? `<p><a href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener">▶ Watch trailer</a></p>` : ''}
+        ${trailer ? `<div id="trailerBox"><button class="trailer-btn" id="playTrailer">▶ Play trailer</button></div>` : '<p style="color:var(--muted)">No trailer available.</p>'}
       </div></div>`;
+    if (trailer) $('playTrailer').onclick = () => {
+      $('trailerBox').innerHTML = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+    };
   } catch (e) { box.innerHTML = '<p style="padding:24px">Failed to load details.</p>'; }
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -122,8 +126,10 @@ $('filters').onclick = (e) => { const b = e.target.closest('button'); if (!b) re
 $('searchForm').onsubmit = (e) => { e.preventDefault(); state.query = $('searchInput').value.trim(); reload(); };
 $('more').onclick = () => { state.page++; load(true); };
 $('keyBtn').onclick = askKey;
-$('close').onclick = () => ($('modal').hidden = true);
-$('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').hidden = true; };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('modal').hidden = true; });
+function closeModal() { $('modal').hidden = true; $('modalContent').innerHTML = ''; }
+$('close').onclick = closeModal;
+$('ottOnly').onchange = (e) => { state.ottOnly = e.target.checked; reload(); };
+$('modal').onclick = (e) => { if (e.target === $('modal')) closeModal(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
 reload();
